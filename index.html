@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protein Chef - High Protein Recipes for Gains</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#DC2626',
+                            dark: '#0A0A0A',
+                            gray: '#1A1A1A'
+                        }
+                    },
+                    fontFamily: {
+                        'bold': ['Impact', 'Haettenschweiler', 'Arial Narrow Bold', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0A0A0A;
+        }
+        .recipe-card:hover {
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        // ============ RECIPE DATA ============
+        const recipes = [
+            {
+                id: 1,
+                slug: "protein-pancakes",
+                title: "Protein Pancakes",
+                protein: 30,
+                carbs: 35,
+                fats: 8,
+                calories: 330,
+                prepTime: 15,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#8B4513",
+                ingredients: [
+                    "1 scoop vanilla protein powder",
+                    "1 ripe banana",
+                    "2 whole eggs",
+                    "2 tbsp oat flour",
+                    "1/4 cup almond milk"
+                ],
+                instructions: [
+                    "Mash banana in a bowl until smooth",
+                    "Add eggs, protein powder, oat flour, and milk - mix well",
+                    "Heat non-stick pan over medium heat",
+                    "Pour batter to form pancakes, cook 2-3 min per side",
+                    "Stack and serve with sugar-free syrup"
+                ]
+            },
+            {
+                id: 2,
+                slug: "chicken-rice-bowl",
+                title: "Chicken Rice Bowl",
+                protein: 45,
+                carbs: 50,
+                fats: 10,
+                calories: 470,
+                prepTime: 20,
+                difficulty: "Easy",
+                mealType: "lunch",
+                color: "#D2691E",
+                ingredients: [
+                    "8oz chicken breast",
+                    "1 cup cooked white rice",
+                    "1 cup broccoli florets",
+                    "2 tbsp low-sodium soy sauce",
+                    "1 tsp sesame oil"
+                ],
+                instructions: [
+                    "Season chicken with salt and pepper",
+                    "Grill or pan-sear chicken for 6-7 min per side",
+                    "Steam broccoli until tender-crisp",
+                    "Slice chicken and place over rice with broccoli",
+                    "Drizzle with soy sauce and sesame oil"
+                ]
+            },
+            {
+                id: 3,
+                slug: "tuna-avocado-wrap",
+                title: "Tuna Avocado Wrap",
+                protein: 35,
+                carbs: 28,
+                fats: 18,
+                calories: 410,
+                prepTime: 10,
+                difficulty: "Easy",
+                mealType: "lunch",
+                color: "#556B2F",
+                ingredients: [
+                    "1 can tuna in water (drained)",
+                    "1 ripe avocado",
+                    "1 large whole wheat tortilla",
+                    "2 tbsp Greek yogurt",
+                    "Salt and pepper to taste"
+                ],
+                instructions: [
+                    "Drain tuna and place in a bowl",
+                    "Mash avocado and mix with tuna and yogurt",
+                    "Season with salt and pepper",
+                    "Spread mixture onto tortilla",
+                    "Roll tightly and slice in half"
+                ]
+            },
+            {
+                id: 4,
+                slug: "greek-yogurt-parfait",
+                title: "Greek Yogurt Parfait",
+                protein: 25,
+                carbs: 30,
+                fats: 8,
+                calories: 290,
+                prepTime: 5,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#FFB6C1",
+                ingredients: [
+                    "1.5 cups plain Greek yogurt",
+                    "1/4 cup granola",
+                    "1/2 cup mixed berries",
+                    "1 tbsp honey",
+                    "1 tbsp sliced almonds"
+                ],
+                instructions: [
+                    "Add Greek yogurt to a bowl or jar",
+                    "Layer granola on top",
+                    "Add mixed berries",
+                    "Drizzle with honey",
+                    "Top with sliced almonds and serve"
+                ]
+            },
+            {
+                id: 5,
+                slug: "ground-beef-tacos",
+                title: "Ground Beef Tacos",
+                protein: 40,
+                carbs: 25,
+                fats: 22,
+                calories: 460,
+                prepTime: 15,
+                difficulty: "Easy",
+                mealType: "dinner",
+                color: "#CD853F",
+                ingredients: [
+                    "8oz lean ground beef (93%)",
+                    "3 small corn tortillas",
+                    "1/4 cup shredded cheese",
+                    "2 tbsp taco seasoning",
+                    "Salsa and lettuce for topping"
+                ],
+                instructions: [
+                    "Brown ground beef in a skillet over medium-high heat",
+                    "Add taco seasoning and 1/4 cup water, simmer 3 min",
+                    "Warm tortillas in a dry pan",
+                    "Fill tortillas with beef mixture",
+                    "Top with cheese, lettuce, and salsa"
+                ]
+            },
+            {
+                id: 6,
+                slug: "protein-overnight-oats",
+                title: "Protein Overnight Oats",
+                protein: 28,
+                carbs: 45,
+                fats: 10,
+                calories: 380,
+                prepTime: 5,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#DEB887",
+                ingredients: [
+                    "1/2 cup rolled oats",
+                    "1 scoop chocolate protein powder",
+                    "1 cup almond milk",
+                    "1 tbsp peanut butter",
+                    "1 tbsp chia seeds"
+                ],
+                instructions: [
+                    "Combine oats, protein powder, and chia seeds in a jar",
+                    "Pour in almond milk and stir well",
+                    "Add peanut butter on top",
+                    "Cover and refrigerate overnight (or 4+ hours)",
+                    "Stir and enjoy cold or heat up"
+                ]
+            },
+            {
+                id: 7,
+                slug: "grilled-chicken-salad",
+                title: "Grilled Chicken Salad",
+                protein: 38,
+                carbs: 12,
+                fats: 15,
+                calories: 335,
+                prepTime: 20,
+                difficulty: "Easy",
+                mealType: "lunch",
+                color: "#228B22",
+                ingredients: [
+                    "6oz grilled chicken breast",
+                    "4 cups mixed greens",
+                    "1/4 cup cherry tomatoes",
+                    "2 tbsp olive oil vinaigrette",
+                    "2 tbsp feta cheese"
+                ],
+                instructions: [
+                    "Season and grill chicken breast 6-7 min per side",
+                    "Let chicken rest 3 minutes, then slice",
+                    "Arrange mixed greens in a large bowl",
+                    "Top with sliced chicken and tomatoes",
+                    "Drizzle with dressing and sprinkle feta"
+                ]
+            },
+            {
+                id: 8,
+                slug: "egg-white-scramble",
+                title: "Egg White Scramble",
+                protein: 32,
+                carbs: 8,
+                fats: 10,
+                calories: 250,
+                prepTime: 10,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#FFD700",
+                ingredients: [
+                    "8 egg whites (or 1 cup liquid egg whites)",
+                    "1/4 cup diced bell peppers",
+                    "2 slices turkey bacon",
+                    "1/4 cup spinach",
+                    "Salt and pepper to taste"
+                ],
+                instructions: [
+                    "Cook turkey bacon in a pan, set aside and chop",
+                    "Sauté bell peppers in the same pan for 2 min",
+                    "Add spinach and cook until wilted",
+                    "Pour in egg whites, scramble until cooked through",
+                    "Mix in bacon bits, season and serve"
+                ]
+            },
+            {
+                id: 9,
+                slug: "protein-smoothie-bowl",
+                title: "Protein Smoothie Bowl",
+                protein: 35,
+                carbs: 40,
+                fats: 12,
+                calories: 408,
+                prepTime: 10,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#9370DB",
+                ingredients: [
+                    "1.5 scoops vanilla protein powder",
+                    "1 frozen banana",
+                    "1/2 cup frozen berries",
+                    "1/2 cup almond milk",
+                    "Toppings: granola, sliced banana"
+                ],
+                instructions: [
+                    "Add frozen banana, berries, protein, and milk to blender",
+                    "Blend until thick and smooth (add less liquid for thickness)",
+                    "Pour into a bowl",
+                    "Top with granola and sliced banana",
+                    "Eat immediately with a spoon"
+                ]
+            },
+            {
+                id: 10,
+                slug: "turkey-chili",
+                title: "Turkey Chili",
+                protein: 42,
+                carbs: 25,
+                fats: 12,
+                calories: 380,
+                prepTime: 20,
+                difficulty: "Medium",
+                mealType: "dinner",
+                color: "#8B0000",
+                ingredients: [
+                    "10oz ground turkey",
+                    "1 can kidney beans (drained)",
+                    "1 can diced tomatoes",
+                    "2 tbsp chili powder",
+                    "1/2 diced onion"
+                ],
+                instructions: [
+                    "Brown ground turkey with onion in a large pot",
+                    "Add chili powder and stir for 1 minute",
+                    "Pour in diced tomatoes and beans",
+                    "Simmer for 15 minutes, stirring occasionally",
+                    "Serve hot, top with cheese if desired"
+                ]
+            },
+            {
+                id: 11,
+                slug: "salmon-and-veggies",
+                title: "Salmon & Veggies",
+                protein: 40,
+                carbs: 15,
+                fats: 20,
+                calories: 400,
+                prepTime: 20,
+                difficulty: "Medium",
+                mealType: "dinner",
+                color: "#FA8072",
+                ingredients: [
+                    "6oz salmon fillet",
+                    "2 cups asparagus",
+                    "1 tbsp olive oil",
+                    "1 lemon (juiced)",
+                    "Salt, pepper, garlic powder"
+                ],
+                instructions: [
+                    "Preheat oven to 400°F",
+                    "Season salmon with salt, pepper, garlic",
+                    "Arrange salmon and asparagus on baking sheet",
+                    "Drizzle with olive oil, bake 12-15 min",
+                    "Squeeze lemon over salmon and serve"
+                ]
+            },
+            {
+                id: 12,
+                slug: "cottage-cheese-bowl",
+                title: "Cottage Cheese Bowl",
+                protein: 30,
+                carbs: 20,
+                fats: 6,
+                calories: 254,
+                prepTime: 5,
+                difficulty: "Easy",
+                mealType: "snack",
+                color: "#FFFACD",
+                ingredients: [
+                    "1.5 cups low-fat cottage cheese",
+                    "1/2 cup pineapple chunks",
+                    "1 tbsp honey",
+                    "2 tbsp sliced almonds",
+                    "Dash of cinnamon"
+                ],
+                instructions: [
+                    "Scoop cottage cheese into a bowl",
+                    "Top with pineapple chunks",
+                    "Drizzle honey over top",
+                    "Sprinkle with almonds and cinnamon",
+                    "Mix together or enjoy layered"
+                ]
+            },
+            {
+                id: 13,
+                slug: "beef-stir-fry",
+                title: "Beef Stir Fry",
+                protein: 45,
+                carbs: 20,
+                fats: 18,
+                calories: 422,
+                prepTime: 20,
+                difficulty: "Medium",
+                mealType: "dinner",
+                color: "#A0522D",
+                ingredients: [
+                    "8oz sirloin steak (sliced thin)",
+                    "2 cups mixed stir-fry vegetables",
+                    "2 tbsp low-sodium soy sauce",
+                    "1 tbsp sesame oil",
+                    "1 tsp fresh ginger (minced)"
+                ],
+                instructions: [
+                    "Heat sesame oil in wok or large pan over high heat",
+                    "Add beef slices, cook 2-3 min until browned",
+                    "Remove beef, add vegetables and ginger",
+                    "Stir-fry vegetables 3-4 min until tender-crisp",
+                    "Return beef, add soy sauce, toss and serve"
+                ]
+            },
+            {
+                id: 14,
+                slug: "protein-french-toast",
+                title: "Protein French Toast",
+                protein: 28,
+                carbs: 35,
+                fats: 10,
+                calories: 340,
+                prepTime: 15,
+                difficulty: "Easy",
+                mealType: "breakfast",
+                color: "#DAA520",
+                ingredients: [
+                    "2 slices whole grain bread",
+                    "1 scoop vanilla protein powder",
+                    "2 whole eggs",
+                    "1/4 cup almond milk",
+                    "1 tsp cinnamon"
+                ],
+                instructions: [
+                    "Whisk eggs, protein powder, milk, and cinnamon",
+                    "Heat non-stick pan over medium heat",
+                    "Dip bread slices in egg mixture, coating both sides",
+                    "Cook each slice 2-3 min per side until golden",
+                    "Serve with sugar-free syrup or berries"
+                ]
+            },
+            {
+                id: 15,
+                slug: "chicken-quesadilla",
+                title: "Chicken Quesadilla",
+                protein: 38,
+                carbs: 30,
+                fats: 16,
+                calories: 416,
+                prepTime: 15,
+                difficulty: "Easy",
+                mealType: "lunch",
+                color: "#F4A460",
+                ingredients: [
+                    "6oz shredded chicken breast",
+                    "1 large flour tortilla",
+                    "1/3 cup shredded Mexican cheese",
+                    "2 tbsp salsa",
+                    "1 tbsp Greek yogurt (sour cream sub)"
+                ],
+                instructions: [
+                    "Heat a large pan over medium heat",
+                    "Place tortilla in pan, add cheese to one half",
+                    "Top cheese with shredded chicken",
+                    "Fold tortilla in half, cook 2 min per side",
+                    "Slice into wedges, serve with salsa and yogurt"
+                ]
+            }
+        ];
+
+        // ============ LOCAL STORAGE HELPERS ============
+        const VIEWED_KEY = 'proteinchef_viewed';
+        const FREE_LIMIT = 10;
+
+        function getViewedRecipes() {
+            try {
+                return JSON.parse(localStorage.getItem(VIEWED_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function addViewedRecipe(slug) {
+            const viewed = getViewedRecipes();
+            if (!viewed.includes(slug)) {
+                viewed.push(slug);
+                localStorage.setItem(VIEWED_KEY, JSON.stringify(viewed));
+            }
+            return viewed;
+        }
+
+        function isRecipeViewed(slug) {
+            return getViewedRecipes().includes(slug);
+        }
+
+        function getViewedCount() {
+            return getViewedRecipes().length;
+        }
+
+        // ============ URL HELPERS ============
+        function isSharedLink() {
+            return window.location.search.includes('shared=true');
+        }
+
+        function getRecipeSlugFromHash() {
+            const hash = window.location.hash;
+            if (hash.startsWith('#/recipe/')) {
+                return hash.replace('#/recipe/', '');
+            }
+            return null;
+        }
+
+        // ============ COMPONENTS ============
+
+        // Toast Component
+        function Toast({ message, show, onHide }) {
+            useEffect(() => {
+                if (show) {
+                    const timer = setTimeout(onHide, 2000);
+                    return () => clearTimeout(timer);
+                }
+            }, [show, onHide]);
+
+            if (!show) return null;
+
+            return (
+                <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-brand-red text-white px-6 py-3 rounded-lg font-bold shadow-lg z-50 animate-pulse">
+                    {message}
+                </div>
+            );
+        }
+
+        // Paywall Modal Component
+        function PaywallModal({ show, onClose }) {
+            if (!show) return null;
+
+            const handleUnlock = () => {
+                console.log('User clicked: Unlock All Recipes - $4.99/month');
+                alert('Premium subscription flow would start here!');
+            };
+
+            return (
+                <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+                    <div className="bg-brand-gray border-2 border-brand-red rounded-2xl p-8 max-w-md w-full text-center">
+                        <div className="text-6xl mb-4">🔒</div>
+                        <h2 className="text-3xl font-bold text-white mb-4">
+                            You've Hit the Limit!
+                        </h2>
+                        <p className="text-gray-300 mb-6 text-lg">
+                            You've viewed 10 free recipes. Unlock <span className="text-brand-red font-bold">100+ high-protein recipes</span> to keep making gains.
+                        </p>
+                        <button
+                            onClick={handleUnlock}
+                            className="w-full bg-brand-red hover:bg-red-700 text-white font-bold py-4 px-8 rounded-xl text-xl transition-colors mb-4"
+                        >
+                            Unlock All Recipes - $4.99/month
+                        </button>
+                        <button
+                            onClick={onClose}
+                            className="text-gray-400 hover:text-white transition-colors"
+                        >
+                            Maybe later
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Recipe Card Component
+        function RecipeCard({ recipe, onClick }) {
+            return (
+                <div
+                    onClick={onClick}
+                    className="recipe-card bg-brand-gray rounded-xl overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-xl hover:shadow-brand-red/20 border border-gray-800 hover:border-brand-red"
+                >
+                    {/* Placeholder Image */}
+                    <div
+                        className="h-48 flex items-center justify-center"
+                        style={{ backgroundColor: recipe.color }}
+                    >
+                        <span className="text-white text-xl font-bold text-center px-4 drop-shadow-lg">
+                            {recipe.title}
+                        </span>
+                    </div>
+
+                    {/* Card Content */}
+                    <div className="p-4">
+                        <h3 className="text-white font-bold text-lg mb-2">{recipe.title}</h3>
+                        <div className="flex items-center justify-between text-sm">
+                            <span className="bg-brand-red text-white px-3 py-1 rounded-full font-bold">
+                                {recipe.protein}g protein
+                            </span>
+                            <span className="text-gray-400">
+                                {recipe.prepTime} min
+                            </span>
+                            <span className="text-gray-400">
+                                {recipe.difficulty}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Filter Component
+        function RecipeFilters({ filters, onFilterChange }) {
+            const FilterButton = ({ label, value, filterKey, currentValue }) => (
+                <button
+                    onClick={() => onFilterChange(filterKey, value)}
+                    className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
+                        currentValue === value
+                            ? 'bg-brand-red text-white'
+                            : 'bg-brand-gray text-gray-300 hover:bg-gray-700'
+                    }`}
+                >
+                    {label}
+                </button>
+            );
+
+            return (
+                <div className="mb-8 space-y-4">
+                    {/* Prep Time Filter */}
+                    <div>
+                        <label className="text-gray-400 text-sm mb-2 block">Prep Time</label>
+                        <div className="flex flex-wrap gap-2">
+                            <FilterButton label="All" value="all" filterKey="prepTime" currentValue={filters.prepTime} />
+                            <FilterButton label="<15 min" value="15" filterKey="prepTime" currentValue={filters.prepTime} />
+                            <FilterButton label="<30 min" value="30" filterKey="prepTime" currentValue={filters.prepTime} />
+                        </div>
+                    </div>
+
+                    {/* Protein Level Filter */}
+                    <div>
+                        <label className="text-gray-400 text-sm mb-2 block">Protein</label>
+                        <div className="flex flex-wrap gap-2">
+                            <FilterButton label="All" value="all" filterKey="protein" currentValue={filters.protein} />
+                            <FilterButton label="20g+" value="20" filterKey="protein" currentValue={filters.protein} />
+                            <FilterButton label="30g+" value="30" filterKey="protein" currentValue={filters.protein} />
+                            <FilterButton label="40g+" value="40" filterKey="protein" currentValue={filters.protein} />
+                        </div>
+                    </div>
+
+                    {/* Meal Type Filter */}
+                    <div>
+                        <label className="text-gray-400 text-sm mb-2 block">Meal Type</label>
+                        <div className="flex flex-wrap gap-2">
+                            <FilterButton label="All" value="all" filterKey="mealType" currentValue={filters.mealType} />
+                            <FilterButton label="Breakfast" value="breakfast" filterKey="mealType" currentValue={filters.mealType} />
+                            <FilterButton label="Lunch" value="lunch" filterKey="mealType" currentValue={filters.mealType} />
+                            <FilterButton label="Dinner" value="dinner" filterKey="mealType" currentValue={filters.mealType} />
+                            <FilterButton label="Snack" value="snack" filterKey="mealType" currentValue={filters.mealType} />
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Recipe Detail Page Component
+        function RecipeDetail({ recipe, onBack, onShare }) {
+            return (
+                <div className="max-w-2xl mx-auto">
+                    {/* Back Button */}
+                    <button
+                        onClick={onBack}
+                        className="text-gray-400 hover:text-white mb-4 flex items-center gap-2 transition-colors"
+                    >
+                        <span>←</span> Back to Recipes
+                    </button>
+
+                    {/* Hero Image */}
+                    <div
+                        className="h-64 md:h-80 rounded-2xl flex items-center justify-center mb-6"
+                        style={{ backgroundColor: recipe.color }}
+                    >
+                        <span className="text-white text-3xl md:text-4xl font-bold text-center px-4 drop-shadow-lg">
+                            {recipe.title}
+                        </span>
+                    </div>
+
+                    {/* Title and Share */}
+                    <div className="flex items-start justify-between mb-6">
+                        <div>
+                            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">{recipe.title}</h1>
+                            <div className="flex gap-4 text-gray-400">
+                                <span>{recipe.prepTime} min</span>
+                                <span>•</span>
+                                <span>{recipe.difficulty}</span>
+                                <span>•</span>
+                                <span className="capitalize">{recipe.mealType}</span>
+                            </div>
+                        </div>
+                        <button
+                            onClick={onShare}
+                            className="bg-brand-red hover:bg-red-700 text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+                        >
+                            <span>📤</span> Share
+                        </button>
+                    </div>
+
+                    {/* Macro Breakdown */}
+                    <div className="bg-brand-gray rounded-xl p-6 mb-6">
+                        <h2 className="text-xl font-bold text-white mb-4">Macros Per Serving</h2>
+                        <div className="grid grid-cols-4 gap-4 text-center">
+                            <div>
+                                <div className="text-3xl font-bold text-brand-red">{recipe.protein}g</div>
+                                <div className="text-gray-400 text-sm">Protein</div>
+                            </div>
+                            <div>
+                                <div className="text-3xl font-bold text-white">{recipe.carbs}g</div>
+                                <div className="text-gray-400 text-sm">Carbs</div>
+                            </div>
+                            <div>
+                                <div className="text-3xl font-bold text-white">{recipe.fats}g</div>
+                                <div className="text-gray-400 text-sm">Fats</div>
+                            </div>
+                            <div>
+                                <div className="text-3xl font-bold text-white">{recipe.calories}</div>
+                                <div className="text-gray-400 text-sm">Calories</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Ingredients */}
+                    <div className="bg-brand-gray rounded-xl p-6 mb-6">
+                        <h2 className="text-xl font-bold text-white mb-4">Ingredients</h2>
+                        <ul className="space-y-2">
+                            {recipe.ingredients.map((ingredient, index) => (
+                                <li key={index} className="text-gray-300 flex items-start gap-3">
+                                    <span className="text-brand-red mt-1">•</span>
+                                    {ingredient}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* Instructions */}
+                    <div className="bg-brand-gray rounded-xl p-6 mb-8">
+                        <h2 className="text-xl font-bold text-white mb-4">Instructions</h2>
+                        <ol className="space-y-4">
+                            {recipe.instructions.map((step, index) => (
+                                <li key={index} className="text-gray-300 flex gap-4">
+                                    <span className="bg-brand-red text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">
+                                        {index + 1}
+                                    </span>
+                                    <span className="pt-1">{step}</span>
+                                </li>
+                            ))}
+                        </ol>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [currentView, setCurrentView] = useState('list');
+            const [selectedRecipe, setSelectedRecipe] = useState(null);
+            const [showPaywall, setShowPaywall] = useState(false);
+            const [showToast, setShowToast] = useState(false);
+            const [toastMessage, setToastMessage] = useState('');
+            const [filters, setFilters] = useState({
+                prepTime: 'all',
+                protein: 'all',
+                mealType: 'all'
+            });
+
+            // Handle URL routing
+            useEffect(() => {
+                const handleHashChange = () => {
+                    const slug = getRecipeSlugFromHash();
+                    if (slug) {
+                        const recipe = recipes.find(r => r.slug === slug);
+                        if (recipe) {
+                            const shared = isSharedLink();
+                            handleRecipeSelect(recipe, shared);
+                        }
+                    } else {
+                        setCurrentView('list');
+                        setSelectedRecipe(null);
+                    }
+                };
+
+                handleHashChange();
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+
+            const handleRecipeSelect = (recipe, isShared = false) => {
+                // Check if user can view this recipe
+                const viewed = getViewedRecipes();
+                const alreadyViewed = viewed.includes(recipe.slug);
+
+                // If shared link or already viewed, allow access without counting
+                if (isShared || alreadyViewed) {
+                    setSelectedRecipe(recipe);
+                    setCurrentView('detail');
+                    if (!isShared && !alreadyViewed) {
+                        addViewedRecipe(recipe.slug);
+                    }
+                    return;
+                }
+
+                // Check if at limit
+                if (viewed.length >= FREE_LIMIT) {
+                    setShowPaywall(true);
+                    return;
+                }
+
+                // Add to viewed and show recipe
+                addViewedRecipe(recipe.slug);
+                setSelectedRecipe(recipe);
+                setCurrentView('detail');
+                window.location.hash = `/recipe/${recipe.slug}`;
+            };
+
+            const handleBack = () => {
+                window.location.hash = '';
+                setCurrentView('list');
+                setSelectedRecipe(null);
+            };
+
+            const handleShare = () => {
+                const shareUrl = `${window.location.origin}${window.location.pathname}?shared=true#/recipe/${selectedRecipe.slug}`;
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    setToastMessage('Link copied!');
+                    setShowToast(true);
+                }).catch(() => {
+                    setToastMessage('Could not copy link');
+                    setShowToast(true);
+                });
+            };
+
+            const handleFilterChange = (key, value) => {
+                setFilters(prev => ({ ...prev, [key]: value }));
+            };
+
+            // Filter recipes
+            const filteredRecipes = recipes.filter(recipe => {
+                if (filters.prepTime !== 'all' && recipe.prepTime > parseInt(filters.prepTime)) {
+                    return false;
+                }
+                if (filters.protein !== 'all' && recipe.protein < parseInt(filters.protein)) {
+                    return false;
+                }
+                if (filters.mealType !== 'all' && recipe.mealType !== filters.mealType) {
+                    return false;
+                }
+                return true;
+            });
+
+            const viewedCount = getViewedCount();
+
+            return (
+                <div className="min-h-screen bg-brand-dark text-white">
+                    {/* Header */}
+                    <header className="bg-brand-gray border-b border-gray-800 sticky top-0 z-40">
+                        <div className="max-w-6xl mx-auto px-4 py-4">
+                            <div className="flex items-center justify-between">
+                                <h1
+                                    onClick={() => { window.location.hash = ''; handleBack(); }}
+                                    className="text-2xl md:text-3xl font-bold cursor-pointer"
+                                >
+                                    <span className="text-brand-red">PROTEIN</span>
+                                    <span className="text-white">CHEF</span>
+                                </h1>
+                                <div className="text-sm text-gray-400">
+                                    {viewedCount}/{FREE_LIMIT} free recipes viewed
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main className="max-w-6xl mx-auto px-4 py-8">
+                        {currentView === 'list' && (
+                            <>
+                                {/* Hero Section */}
+                                <div className="text-center mb-8">
+                                    <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                                        <span className="text-white">EAT BIG.</span>{' '}
+                                        <span className="text-brand-red">LIFT BIG.</span>
+                                    </h2>
+                                    <p className="text-gray-400 text-lg">
+                                        Simple high-protein recipes. 5 ingredients or less. No BS.
+                                    </p>
+                                </div>
+
+                                {/* Filters */}
+                                <RecipeFilters
+                                    filters={filters}
+                                    onFilterChange={handleFilterChange}
+                                />
+
+                                {/* Recipe Grid */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredRecipes.map(recipe => (
+                                        <RecipeCard
+                                            key={recipe.id}
+                                            recipe={recipe}
+                                            onClick={() => handleRecipeSelect(recipe)}
+                                        />
+                                    ))}
+                                </div>
+
+                                {filteredRecipes.length === 0 && (
+                                    <div className="text-center py-12">
+                                        <p className="text-gray-400 text-lg">No recipes match your filters.</p>
+                                        <button
+                                            onClick={() => setFilters({ prepTime: 'all', protein: 'all', mealType: 'all' })}
+                                            className="mt-4 text-brand-red hover:underline"
+                                        >
+                                            Clear all filters
+                                        </button>
+                                    </div>
+                                )}
+                            </>
+                        )}
+
+                        {currentView === 'detail' && selectedRecipe && (
+                            <RecipeDetail
+                                recipe={selectedRecipe}
+                                onBack={handleBack}
+                                onShare={handleShare}
+                            />
+                        )}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-brand-gray border-t border-gray-800 py-6 mt-auto">
+                        <div className="max-w-6xl mx-auto px-4 text-center text-gray-500 text-sm">
+                            <p>Built for bros who lift. High protein. No excuses.</p>
+                        </div>
+                    </footer>
+
+                    {/* Paywall Modal */}
+                    <PaywallModal
+                        show={showPaywall}
+                        onClose={() => setShowPaywall(false)}
+                    />
+
+                    {/* Toast Notification */}
+                    <Toast
+                        message={toastMessage}
+                        show={showToast}
+                        onHide={() => setShowToast(false)}
+                    />
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
